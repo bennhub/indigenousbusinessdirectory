@@ -472,15 +472,15 @@ const IndigenousBusinessDirectory = () => {
     }
   }, [featuredBusinesses.length]);
 
-  // Auto-scroll videos every 6 seconds
-  useEffect(() => {
-    if (featuredVideos.length > 1) {
-      const interval = setInterval(() => {
-        setVideoSlideIndex(prev => (prev + 1) % featuredVideos.length);
-      }, 6000);
-      return () => clearInterval(interval);
-    }
-  }, []);
+  // Videos are now manual-only (no auto-scroll)
+  // useEffect(() => {
+  //   if (featuredVideos.length > 1) {
+  //     const interval = setInterval(() => {
+  //       setVideoSlideIndex(prev => (prev + 1) % featuredVideos.length);
+  //     }, 6000);
+  //     return () => clearInterval(interval);
+  //   }
+  // }, []);
 
   const nextFeaturedSlide = () => {
     setFeaturedSlideIndex(prev => (prev + 1) % featuredBusinesses.length);
@@ -580,16 +580,24 @@ const IndigenousBusinessDirectory = () => {
             </div>
             
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex space-x-8">
+            <nav className="hidden md:flex space-x-2">
               <button 
                 onClick={() => setViewMode('list')}
-                className={`text-sm font-medium ${viewMode === 'list' ? 'text-red-600' : 'text-gray-500 hover:text-gray-700'}`}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  viewMode === 'list' 
+                    ? 'bg-red-600 text-white shadow-md' 
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-900'
+                }`}
               >
                 Directory
               </button>
               <button 
                 onClick={() => setViewMode('map')}
-                className={`text-sm font-medium ${viewMode === 'map' ? 'text-red-600' : 'text-gray-500 hover:text-gray-700'}`}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  viewMode === 'map' 
+                    ? 'bg-red-600 text-white shadow-md' 
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-900'
+                }`}
               >
                 Map View
               </button>
@@ -611,13 +619,21 @@ const IndigenousBusinessDirectory = () => {
             <div className="px-4 py-2 space-y-2">
               <button 
                 onClick={() => {setViewMode('list'); setMobileMenuOpen(false);}}
-                className={`block w-full text-left px-3 py-2 text-sm font-medium ${viewMode === 'list' ? 'text-red-600 bg-red-50' : 'text-gray-700'}`}
+                className={`block w-full text-left px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 ${
+                  viewMode === 'list' 
+                    ? 'bg-red-600 text-white shadow-md' 
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
               >
                 Directory
               </button>
               <button 
                 onClick={() => {setViewMode('map'); setMobileMenuOpen(false);}}
-                className={`block w-full text-left px-3 py-2 text-sm font-medium ${viewMode === 'map' ? 'text-red-600 bg-red-50' : 'text-gray-700'}`}
+                className={`block w-full text-left px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 ${
+                  viewMode === 'map' 
+                    ? 'bg-red-600 text-white shadow-md' 
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
               >
                 Map View
               </button>
