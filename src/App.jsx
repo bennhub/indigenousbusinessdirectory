@@ -10,7 +10,7 @@ const featuredVideos = [
   {
     id: 1,
     title: "Indigenous Entrepreneurs Leading Change in Canada",
-    videoId: "dQw4w9WgXcQ", // Replace with actual YouTube video IDs
+    videoId: "vlzbhvsV3Es", // Real Indigenous entrepreneur video
     thumbnail: "/api/placeholder/300/200"
   },
   {
@@ -49,7 +49,7 @@ const IndigenousBusinessDirectory = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [businessesPerPage] = useState(12); // Show 12 businesses per page
+  const [businessesPerPage] = useState(50); // Show 50 businesses per page
 
   // Combine mock data with CSV data
   const allBusinesses = [...businessDatabase, ...csvData];
@@ -744,18 +744,14 @@ const IndigenousBusinessDirectory = () => {
                   <div key={video.id} className="w-full flex-shrink-0 px-2">
                     <div className="max-w-4xl mx-auto">
                       <div className="bg-gray-100 rounded-lg overflow-hidden hover:shadow-md transition-shadow">
-                        <div className="aspect-video bg-gray-200 relative group cursor-pointer">
-                          <img 
-                            src={video.thumbnail} 
-                            alt={video.title}
-                            className="w-full h-full object-cover"
-                          />
-                          <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center group-hover:bg-opacity-50 transition-opacity">
-                            <div className="text-center">
-                              <Play className="w-16 h-16 text-white mb-4 mx-auto" />
-                              <p className="text-white text-lg font-semibold">{video.title}</p>
-                            </div>
-                          </div>
+                        <div className="video-container">
+                          <iframe
+                            src={`https://www.youtube.com/embed/${video.videoId}`}
+                            title={video.title}
+                            frameBorder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowFullScreen
+                          ></iframe>
                         </div>
                       </div>
                     </div>
@@ -811,22 +807,44 @@ const IndigenousBusinessDirectory = () => {
               placeholder="Search businesses, services, or locations..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+              className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-base"
             />
           </div>
 
-          {/* Filter Toggle */}
-          <div className="flex justify-between items-center mb-4">
-            <button
-              onClick={() => setShowFilters(!showFilters)}
-              className="flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
-            >
-              <Filter className="w-4 h-4 mr-2" />
-              Filters
-            </button>
-            <span className="text-sm text-gray-600">
-              {filteredBusinesses.length} businesses found | Showing {startIndex + 1}-{Math.min(endIndex, filteredBusinesses.length)} of {filteredBusinesses.length}
-            </span>
+          {/* Filter Toggle and Info */}
+          <div className="space-y-4 mb-4">
+            {/* Filter Button Row */}
+            <div className="flex items-center justify-between">
+              <button
+                onClick={() => setShowFilters(!showFilters)}
+                className="flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+              >
+                <Filter className="w-4 h-4 mr-2" />
+                Filters
+              </button>
+              
+              {/* Results count - desktop only */}
+              <div className="hidden sm:block text-sm text-gray-600">
+                <span className="font-medium">{filteredBusinesses.length}</span> businesses found
+              </div>
+            </div>
+            
+            {/* Mobile results info */}
+            <div className="sm:hidden text-center">
+              <p className="text-sm text-gray-600">
+                <span className="font-medium">{filteredBusinesses.length}</span> businesses found
+              </p>
+              <p className="text-xs text-gray-500 mt-1">
+                Showing {startIndex + 1}-{Math.min(endIndex, filteredBusinesses.length)} of {filteredBusinesses.length}
+              </p>
+            </div>
+            
+            {/* Desktop showing info */}
+            <div className="hidden sm:block text-center">
+              <p className="text-sm text-gray-500">
+                Showing {startIndex + 1}-{Math.min(endIndex, filteredBusinesses.length)} of {filteredBusinesses.length} businesses
+              </p>
+            </div>
           </div>
 
           {/* Filters */}
@@ -881,41 +899,85 @@ const IndigenousBusinessDirectory = () => {
                 ))}
               </div>
 
-              {/* Pagination */}
+              {/* Modern Responsive Pagination */}
               {totalPages > 1 && (
-                <div className="mt-12 flex flex-col items-center space-y-4">
-                  {/* Page info */}
-                  <div className="text-sm text-gray-600">
-                    Page {currentPage} of {totalPages}
+                <div className="mt-12 space-y-6">
+                  {/* Page info - Mobile */}
+                  <div className="text-center">
+                    <p className="text-sm text-gray-600">
+                      Showing <span className="font-medium text-gray-900">{startIndex + 1}-{Math.min(endIndex, filteredBusinesses.length)}</span> of{' '}
+                      <span className="font-medium text-gray-900">{filteredBusinesses.length}</span> businesses
+                    </p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Page {currentPage} of {totalPages}
+                    </p>
                   </div>
 
-                  {/* Pagination controls */}
-                  <div className="flex items-center space-x-2">
+                  {/* Mobile Pagination - Simple */}
+                  <div className="flex justify-center items-center space-x-3 md:hidden">
+                    <button
+                      onClick={prevPage}
+                      disabled={currentPage === 1}
+                      className={`flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                        currentPage === 1
+                          ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                          : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 shadow-sm'
+                      }`}
+                    >
+                      <ChevronLeft className="w-4 h-4 mr-1" />
+                      Previous
+                    </button>
+
+                    <div className="flex items-center px-3 py-2 bg-red-600 text-white rounded-lg text-sm font-medium min-w-[80px] justify-center">
+                      {currentPage} / {totalPages}
+                    </div>
+
+                    <button
+                      onClick={nextPage}
+                      disabled={currentPage === totalPages}
+                      className={`flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                        currentPage === totalPages
+                          ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                          : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 shadow-sm'
+                      }`}
+                    >
+                      Next
+                      <ChevronRight className="w-4 h-4 ml-1" />
+                    </button>
+                  </div>
+
+                  {/* Desktop Pagination - Full */}
+                  <div className="hidden md:flex justify-center items-center space-x-2">
                     {/* Previous button */}
                     <button
                       onClick={prevPage}
                       disabled={currentPage === 1}
-                      className={`px-3 py-2 rounded-md text-sm font-medium ${
+                      className={`flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                         currentPage === 1
                           ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                          : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                          : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 hover:border-gray-400 shadow-sm hover:shadow'
                       }`}
                     >
+                      <ChevronLeft className="w-4 h-4 mr-1" />
                       Previous
                     </button>
 
                     {/* Page numbers */}
-                    <div className="flex space-x-1">
-                      {/* First page */}
+                    <div className="flex items-center space-x-1">
+                      {/* First page + ellipsis logic */}
                       {currentPage > 3 && (
                         <>
                           <button
                             onClick={() => goToPage(1)}
-                            className="px-3 py-2 rounded-md text-sm font-medium bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
+                            className="px-3 py-2 rounded-lg text-sm font-medium bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 hover:border-gray-400 transition-all duration-200 shadow-sm hover:shadow"
                           >
                             1
                           </button>
-                          {currentPage > 4 && <span className="px-2 py-2 text-gray-500">...</span>}
+                          {currentPage > 4 && (
+                            <span className="px-2 py-2 text-gray-400 text-sm">
+                              ···
+                            </span>
+                          )}
                         </>
                       )}
 
@@ -928,10 +990,10 @@ const IndigenousBusinessDirectory = () => {
                           <button
                             key={pageNumber}
                             onClick={() => goToPage(pageNumber)}
-                            className={`px-3 py-2 rounded-md text-sm font-medium ${
+                            className={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                               pageNumber === currentPage
-                                ? 'bg-red-600 text-white'
-                                : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                                ? 'bg-red-600 text-white shadow-md'
+                                : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 hover:border-gray-400 shadow-sm hover:shadow'
                             }`}
                           >
                             {pageNumber}
@@ -939,13 +1001,17 @@ const IndigenousBusinessDirectory = () => {
                         );
                       })}
 
-                      {/* Last page */}
+                      {/* Last page + ellipsis logic */}
                       {currentPage < totalPages - 2 && (
                         <>
-                          {currentPage < totalPages - 3 && <span className="px-2 py-2 text-gray-500">...</span>}
+                          {currentPage < totalPages - 3 && (
+                            <span className="px-2 py-2 text-gray-400 text-sm">
+                              ···
+                            </span>
+                          )}
                           <button
                             onClick={() => goToPage(totalPages)}
-                            className="px-3 py-2 rounded-md text-sm font-medium bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
+                            className="px-3 py-2 rounded-lg text-sm font-medium bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 hover:border-gray-400 transition-all duration-200 shadow-sm hover:shadow"
                           >
                             {totalPages}
                           </button>
@@ -957,33 +1023,38 @@ const IndigenousBusinessDirectory = () => {
                     <button
                       onClick={nextPage}
                       disabled={currentPage === totalPages}
-                      className={`px-3 py-2 rounded-md text-sm font-medium ${
+                      className={`flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                         currentPage === totalPages
                           ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                          : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                          : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 hover:border-gray-400 shadow-sm hover:shadow'
                       }`}
                     >
                       Next
+                      <ChevronRight className="w-4 h-4 ml-1" />
                     </button>
                   </div>
 
-                  {/* Quick jump to page */}
+                  {/* Quick jump - Desktop only */}
                   {totalPages > 10 && (
-                    <div className="flex items-center space-x-2 text-sm">
-                      <span className="text-gray-600">Go to page:</span>
-                      <input
-                        type="number"
-                        min="1"
-                        max={totalPages}
-                        value={currentPage}
-                        onChange={(e) => {
-                          const page = parseInt(e.target.value);
-                          if (page >= 1 && page <= totalPages) {
-                            goToPage(page);
-                          }
-                        }}
-                        className="w-16 px-2 py-1 border border-gray-300 rounded text-center"
-                      />
+                    <div className="hidden md:flex justify-center items-center space-x-3 pt-4 border-t border-gray-200">
+                      <span className="text-sm text-gray-600">Quick jump:</span>
+                      <div className="flex items-center space-x-2">
+                        <input
+                          type="number"
+                          min="1"
+                          max={totalPages}
+                          value={currentPage}
+                          onChange={(e) => {
+                            const page = parseInt(e.target.value);
+                            if (page >= 1 && page <= totalPages) {
+                              goToPage(page);
+                            }
+                          }}
+                          className="w-20 px-3 py-2 border border-gray-300 rounded-lg text-sm text-center focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                          placeholder="Page"
+                        />
+                        <span className="text-sm text-gray-500">of {totalPages}</span>
+                      </div>
                     </div>
                   )}
                 </div>
