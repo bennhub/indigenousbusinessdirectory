@@ -133,10 +133,11 @@ const IndigenousBusinessDirectory = () => {
         const address2Index = findColumnIndex(['address2']);
         const postalIndex = findColumnIndex(['postalcode', 'postal', 'zip']);
         const naicsIndex = findColumnIndex(['naics', 'industry']);
+        const featuredIndex = findColumnIndex(['featured', 'highlight', 'showcase']);
         
         console.log('Column indices found:', {
           nameIndex, descIndex, emailIndex, phoneIndex, websiteIndex,
-          cityIndex, provinceIndex, address1Index, address2Index, postalIndex, naicsIndex
+          cityIndex, provinceIndex, address1Index, address2Index, postalIndex, naicsIndex, featuredIndex
         });
         
         // Check if we found essential columns
@@ -204,6 +205,11 @@ const IndigenousBusinessDirectory = () => {
             const naics = naicsIndex >= 0 && values[naicsIndex] ? 
               values[naicsIndex].trim() : '';
             
+            // Check if business is marked as featured
+            const featuredValue = featuredIndex >= 0 && values[featuredIndex] ? 
+              values[featuredIndex].trim().toLowerCase() : '';
+            const isFeatured = featuredValue === 'true' || featuredValue === 'yes' || featuredValue === '1';
+            
             // Debug first few rows with contact info
             if (i <= 10) {
               console.log(`Row ${i} contact data:`, { 
@@ -252,7 +258,7 @@ const IndigenousBusinessDirectory = () => {
               category: category,
               province: province,
               city: city,
-              featured: false,
+              featured: isFeatured,
               coordinates: null
             });
             
