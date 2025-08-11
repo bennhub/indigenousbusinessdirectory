@@ -50,6 +50,7 @@ const IndigenousBusinessDirectory = () => {
   const [loadError, setLoadError] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [businessesPerPage] = useState(50); // Show 50 businesses per page
+  const [sortBy, setSortBy] = useState('newest'); // Sort option
 
   // Combine mock data with CSV data
   const allBusinesses = [...businessDatabase, ...csvData];
@@ -372,13 +373,14 @@ const IndigenousBusinessDirectory = () => {
     loadCSVData();
   }, []);
 
-  // Filter businesses based on search and filters
+  // Filter and sort businesses based on search, filters, and sort option
   const filteredBusinesses = useMemo(() => {
     console.log('Filtering businesses...', {
       allBusinessesCount: allBusinesses.length,
       searchTerm,
       selectedCategory,
-      selectedProvince
+      selectedProvince,
+      sortBy
     });
     
     const filtered = allBusinesses.filter(business => {
@@ -414,10 +416,31 @@ const IndigenousBusinessDirectory = () => {
       
       return matches;
     });
+
+    // Sort the filtered results
+    const sorted = [...filtered].sort((a, b) => {
+      switch (sortBy) {
+        case 'newest':
+          // Use the row index (higher index = newer in CSV)
+          const aIndex = parseInt(a.id.replace('gov_', '')) || 0;
+          const bIndex = parseInt(b.id.replace('gov_', '')) || 0;
+          return bIndex - aIndex;
+        case 'oldest':
+          const aIndexOld = parseInt(a.id.replace('gov_', '')) || 0;
+          const bIndexOld = parseInt(b.id.replace('gov_', '')) || 0;
+          return aIndexOld - bIndexOld;
+        case 'a-z':
+          return a.name.localeCompare(b.name);
+        case 'z-a':
+          return b.name.localeCompare(a.name);
+        default:
+          return 0;
+      }
+    });
     
-    console.log('Filtering result:', filtered.length);
-    return filtered;
-  }, [searchTerm, selectedCategory, selectedProvince, allBusinesses]);
+    console.log('Filtering and sorting result:', sorted.length);
+    return sorted;
+  }, [searchTerm, selectedCategory, selectedProvince, allBusinesses, sortBy]);
 
   // Pagination calculations
   const totalPages = Math.ceil(filteredBusinesses.length / businessesPerPage);
@@ -425,10 +448,10 @@ const IndigenousBusinessDirectory = () => {
   const endIndex = startIndex + businessesPerPage;
   const currentBusinesses = filteredBusinesses.slice(startIndex, endIndex);
 
-  // Reset to page 1 when filters change
+  // Reset to page 1 when filters or sorting change
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, selectedCategory, selectedProvince]);
+  }, [searchTerm, selectedCategory, selectedProvince, sortBy]);
 
   const goToPage = (page) => {
     setCurrentPage(page);
@@ -829,28 +852,52 @@ const IndigenousBusinessDirectory = () => {
 
           {/* Filter Toggle and Info */}
           <div className="space-y-4 mb-4">
-            {/* Filter Button Row */}
-            <div className="flex items-center justify-between">
-              <button
-                onClick={() => setShowFilters(!showFilters)}
-                className="flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
-              >
-                <Filter className="w-4 h-4 mr-2" />
-                Filters
-              </button>
+            {/* Filter Button and Sort Row */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={() => setShowFilters(!showFilters)}
+                  className="flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                >
+                  <Filter className="w-4 h-4 mr-2" />
+                  Filters
+                </button>
+                
+                {/* Results count - mobile */}
+                <div className="sm:hidden text-sm text-gray-600">
+                  <span className="font-medium">{filteredBusinesses.length}</span> found
+                </div>
+              </div>
               
-              {/* Results count - desktop only */}
-              <div className="hidden sm:block text-sm text-gray-600">
-                <span className="font-medium">{filteredBusinesses.length}</span> businesses found
+              {/* Sort dropdown */}
+              <div className="flex items-center gap-3">
+                <label htmlFor="sort" className="text-sm text-gray-600 font-medium">
+                  Sort by:
+                </label>
+                <select
+                  id="sort"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent bg-white"
+                >
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                  <option value="a-z">A to Z</option>
+                  <option value="z-a">Z to A</option>
+                </select>
               </div>
             </div>
             
-            {/* Mobile results info */}
-            <div className="sm:hidden text-center">
+            {/* Results count - desktop */}
+            <div className="hidden sm:block text-center">
               <p className="text-sm text-gray-600">
                 <span className="font-medium">{filteredBusinesses.length}</span> businesses found
               </p>
-              <p className="text-xs text-gray-500 mt-1">
+            </div>
+            
+            {/* Mobile showing info */}
+            <div className="sm:hidden text-center">
+              <p className="text-xs text-gray-500">
                 Showing {startIndex + 1}-{Math.min(endIndex, filteredBusinesses.length)} of {filteredBusinesses.length}
               </p>
             </div>
