@@ -5,30 +5,29 @@ import './App.css';
 // Mock database - keeping empty since we load from CSV
 const businessDatabase = [];
 
-// Featured YouTube videos (curated Indigenous entrepreneur content)
-const featuredVideos = [
+// Content slider items (featured business and video only)
+const contentSlides = [
   {
     id: 1,
-    title: "Indigenous Entrepreneurs Leading Change in Canada",
-    videoId: "vlzbhvsV3Es", // Real Indigenous entrepreneur video
-    thumbnail: "/api/placeholder/300/200"
+    type: "featured-business",
+    title: "Featured Indigenous Business",
+    subtitle: "Spotlight on Indigenous entrepreneurs",
+    business: {
+      name: "Animikii",
+      description: "Animikii works with leading socially-minded organizations to leverage digital technologies for social economic and cultural initiatives.",
+      category: "Technology",
+      city: "Victoria",
+      province: "British Columbia",
+      website: "www.animikii.com",
+      image: "public/images/animiiki.jpg",
+      ownerName: "Jeff Ward"
+    }
   },
   {
     id: 2,
-    title: "Traditional Crafts Meet Modern Business",
-    videoId: "dQw4w9WgXcQ",
-    thumbnail: "/api/placeholder/300/200"
-  },
-  {
-    id: 3,
-    title: "Building Successful Indigenous Businesses",
-    videoId: "dQw4w9WgXcQ",
-    thumbnail: "/api/placeholder/300/200"
-  },
-  {
-    id: 4,
-    title: "From Community to Commerce: Success Stories",
-    videoId: "dQw4w9WgXcQ",
+    type: "video",
+    title: "Indigenous Entrepreneurs Leading Change in Canada",
+    videoId: "vlzbhvsV3Es",
     thumbnail: "/api/placeholder/300/200"
   }
 ];
@@ -43,8 +42,7 @@ const IndigenousBusinessDirectory = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState('list'); // 'list' or 'map'
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [featuredSlideIndex, setFeaturedSlideIndex] = useState(0);
-  const [videoSlideIndex, setVideoSlideIndex] = useState(0);
+  const [contentSlideIndex, setContentSlideIndex] = useState(0);
   const [csvData, setCsvData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
@@ -455,8 +453,8 @@ const IndigenousBusinessDirectory = () => {
 
   const goToPage = (page) => {
     setCurrentPage(page);
-    // Scroll to top of business listings
-    document.querySelector('main')?.scrollIntoView({ behavior: 'smooth' });
+    // Scroll to search bar area
+    document.querySelector('#search-filters')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const nextPage = () => {
@@ -485,40 +483,12 @@ const IndigenousBusinessDirectory = () => {
     currentBusinesses: currentBusinesses.length
   });
 
-  // Auto-scroll featured businesses every 5 seconds
-  useEffect(() => {
-    if (featuredBusinesses.length > 1) {
-      const interval = setInterval(() => {
-        setFeaturedSlideIndex(prev => (prev + 1) % featuredBusinesses.length);
-      }, 5000);
-      return () => clearInterval(interval);
-    }
-  }, [featuredBusinesses.length]);
-
-  // Videos are now manual-only (no auto-scroll)
-  // useEffect(() => {
-  //   if (featuredVideos.length > 1) {
-  //     const interval = setInterval(() => {
-  //       setVideoSlideIndex(prev => (prev + 1) % featuredVideos.length);
-  //     }, 6000);
-  //     return () => clearInterval(interval);
-  //   }
-  // }, []);
-
-  const nextFeaturedSlide = () => {
-    setFeaturedSlideIndex(prev => (prev + 1) % featuredBusinesses.length);
+  const nextContentSlide = () => {
+    setContentSlideIndex(prev => (prev + 1) % contentSlides.length);
   };
 
-  const prevFeaturedSlide = () => {
-    setFeaturedSlideIndex(prev => (prev - 1 + featuredBusinesses.length) % featuredBusinesses.length);
-  };
-
-  const nextVideoSlide = () => {
-    setVideoSlideIndex(prev => (prev + 1) % featuredVideos.length);
-  };
-
-  const prevVideoSlide = () => {
-    setVideoSlideIndex(prev => (prev - 1 + featuredVideos.length) % featuredVideos.length);
+  const prevContentSlide = () => {
+    setContentSlideIndex(prev => (prev - 1 + contentSlides.length) % contentSlides.length);
   };
 
   const BusinessCard = ({ business, featured = false, showImage = true }) => (
@@ -602,65 +572,19 @@ const IndigenousBusinessDirectory = () => {
               </h1>
             </div>
             
-            {/* Desktop Navigation */}
-            <nav className="hidden md:flex space-x-2">
-              <button 
-                onClick={() => setViewMode('list')}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                  viewMode === 'list' 
-                    ? 'bg-red-600 text-white shadow-md' 
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-900'
-                }`}
-              >
-                Directory
-              </button>
-              <button 
-                onClick={() => setViewMode('map')}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                  viewMode === 'map' 
-                    ? 'bg-red-600 text-white shadow-md' 
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-900'
-                }`}
-              >
-                Map View
-              </button>
+            {/* Desktop Navigation - Hidden */}
+            <nav className="hidden">
             </nav>
 
-            {/* Mobile menu button */}
-            <button
-              className="md:hidden p-2"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
+            {/* Mobile menu button - Hidden */}
+            <div className="hidden">
+            </div>
           </div>
         </div>
 
-        {/* Mobile menu */}
-        {mobileMenuOpen && (
+        {/* Mobile menu - Hidden */}
+        {false && (
           <div className="md:hidden bg-white border-t">
-            <div className="px-4 py-2 space-y-2">
-              <button 
-                onClick={() => {setViewMode('list'); setMobileMenuOpen(false);}}
-                className={`block w-full text-left px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 ${
-                  viewMode === 'list' 
-                    ? 'bg-red-600 text-white shadow-md' 
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                Directory
-              </button>
-              <button 
-                onClick={() => {setViewMode('map'); setMobileMenuOpen(false);}}
-                className={`block w-full text-left px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 ${
-                  viewMode === 'map' 
-                    ? 'bg-red-600 text-white shadow-md' 
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                Map View
-              </button>
-            </div>
           </div>
         )}
       </header>
@@ -696,7 +620,7 @@ const IndigenousBusinessDirectory = () => {
             <div className="flex items-center">
               <FileText className="w-5 h-5 text-green-600 mr-3" />
               <p className="text-sm text-green-700">
-                <strong>{csvData.length} businesses</strong> loaded from government database. 
+                
                 Total businesses in directory: <strong>{allBusinesses.length}</strong>
               </p>
             </div>
@@ -704,95 +628,103 @@ const IndigenousBusinessDirectory = () => {
         </div>
       )}
 
-      {/* Featured Business Hero Section - Slider */}
-      {featuredBusinesses.length > 0 && (
-        <section className="bg-gradient-to-r from-red-600 to-red-800 text-white py-8 md:py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-8">
-              <h2 className="text-2xl md:text-3xl font-bold mb-2">Featured Indigenous Businesses</h2>
-              <p className="text-red-100">Discover amazing Indigenous entrepreneurs across Canada</p>
-            </div>
-            
-            <div className="relative">
-              {/* Business Cards Container */}
-              <div className="overflow-hidden">
-                <div 
-                  className="flex transition-transform duration-500 ease-in-out"
-                  style={{ transform: `translateX(-${featuredSlideIndex * 100}%)` }}
-                >
-                  {featuredBusinesses.map((business, index) => (
-                    <div key={business.id} className="w-full flex-shrink-0 px-2">
-                      <div className="max-w-2xl mx-auto">
-                        <BusinessCard business={business} featured={true} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
 
-              {/* Navigation Arrows */}
-              {featuredBusinesses.length > 1 && (
-                <>
-                  <button
-                    onClick={prevFeaturedSlide}
-                    className="absolute left-0 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-full p-2 transition-all"
-                  >
-                    <ChevronLeft className="w-6 h-6 text-white" />
-                  </button>
-                  <button
-                    onClick={nextFeaturedSlide}
-                    className="absolute right-0 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-full p-2 transition-all"
-                  >
-                    <ChevronRight className="w-6 h-6 text-white" />
-                  </button>
-                </>
-              )}
-
-              {/* Dots Indicator */}
-              {featuredBusinesses.length > 1 && (
-                <div className="flex justify-center mt-6 space-x-2">
-                  {featuredBusinesses.map((_, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setFeaturedSlideIndex(index)}
-                      className={`w-2 h-2 rounded-full transition-all ${
-                        index === featuredSlideIndex ? 'bg-white' : 'bg-white bg-opacity-50'
-                      }`}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Video Gallery Section - Slider */}
-      <section className="py-8 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">Indigenous Entrepreneur Stories</h2>
-          
+      {/* Content Slider Section */}
+      <section className="py-6 bg-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="relative">
-            {/* Video Container */}
+            {/* Content Container */}
             <div className="overflow-hidden rounded-lg">
               <div 
                 className="flex transition-transform duration-500 ease-in-out"
-                style={{ transform: `translateX(-${videoSlideIndex * 100}%)` }}
+                style={{ transform: `translateX(-${contentSlideIndex * 100}%)` }}
               >
-                {featuredVideos.map((video, index) => (
-                  <div key={video.id} className="w-full flex-shrink-0 px-2">
-                    <div className="max-w-4xl mx-auto">
-                      <div className="bg-gray-100 rounded-lg overflow-hidden hover:shadow-md transition-shadow">
-                        <div className="video-container">
-                          <iframe
-                            src={`https://www.youtube.com/embed/${video.videoId}`}
-                            title={video.title}
-                            frameBorder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            allowFullScreen
-                          ></iframe>
+                {contentSlides.map((slide) => (
+                  <div key={slide.id} className="w-full flex-shrink-0 px-2">
+                    <div className="mx-auto">
+                      {/* Featured Business Content */}
+                      {slide.type === "featured-business" && (
+                        <div className="bg-gray-100 rounded-lg overflow-hidden shadow-lg">
+                          {/* Business Image */}
+                          <div className="relative h-40 sm:h-48 md:h-64 bg-gradient-to-br from-red-500 to-red-700">
+                            <img 
+                              src={slide.business.image} 
+                              alt={slide.business.name}
+                              className="w-full h-full object-cover"
+                            />
+                            <div className="absolute top-2 left-2 sm:top-4 sm:left-4">
+                              <div className="bg-red-600 text-white px-2 py-1 sm:px-3 sm:py-1 rounded-full text-xs sm:text-sm font-semibold flex items-center">
+                                <Star className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+                                Featured
+                              </div>
+                            </div>
+                            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3 sm:p-4 md:p-6">
+                              <h2 className="text-white text-lg sm:text-xl md:text-2xl font-bold mb-1">{slide.business.name}</h2>
+                              <p className="text-gray-200 text-xs sm:text-sm">{slide.business.category}</p>
+                            </div>
+                          </div>
+                          
+                          {/* Business Details */}
+                          <div className="p-3 sm:p-4 md:p-6">
+                            <div className="mb-3 sm:mb-4">
+                              <p className="text-gray-700 leading-relaxed text-xs sm:text-sm md:text-base">{slide.business.description}</p>
+                            </div>
+                            
+                            <div className="space-y-2 sm:space-y-3">
+                              <div className="flex items-center text-gray-600">
+                                <MapPin className="w-3 h-3 sm:w-4 sm:h-4 mr-2 text-red-600 flex-shrink-0" />
+                                <span className="text-xs sm:text-sm md:text-base">{slide.business.city}, {slide.business.province}</span>
+                              </div>
+                              
+                              <div className="flex items-center text-gray-600">
+                                <Globe className="w-3 h-3 sm:w-4 sm:h-4 mr-2 text-red-600 flex-shrink-0" />
+                                <a 
+                                  href={slide.business.website.startsWith('http') ? slide.business.website : `https://${slide.business.website}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-xs sm:text-sm md:text-base break-all text-blue-600 hover:text-blue-800 hover:underline transition-colors cursor-pointer"
+                                >
+                                  {slide.business.website}
+                                </a>
+                              </div>
+                            </div>
+                            
+                            <div className="mt-3 sm:mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                              <div className="text-xs sm:text-sm text-gray-500">
+                                Owner: <span className="font-medium text-gray-700">{slide.business.ownerName}</span>
+                              </div>
+                              <div className="bg-red-50 text-red-700 px-2 py-1 sm:px-3 sm:py-1 rounded-full text-xs font-medium self-start sm:self-auto">
+                                Indigenous Business
+                              </div>
+                            </div>
+                          </div>
                         </div>
-                      </div>
+                      )}
+
+                      {/* Video Content */}
+                      {slide.type === "video" && (
+                        <div className="bg-gray-100 rounded-lg overflow-hidden shadow-lg" style={{ aspectRatio: '16/9' }}>
+                          <div className="h-full flex flex-col">
+                            <div className="bg-gradient-to-r from-gray-800 to-gray-700 text-white p-4">
+                              <h2 className="text-xl md:text-2xl font-bold">{slide.title}</h2>
+                              <div className="flex items-center mt-2">
+                                <Play className="w-4 h-4 mr-2 text-red-400" />
+                                <span className="text-gray-300 text-sm">Indigenous Entrepreneur Stories</span>
+                              </div>
+                            </div>
+                            <div className="flex-1 relative">
+                              <iframe
+                                src={`https://www.youtube.com/embed/${slide.videoId}`}
+                                title={slide.title}
+                                frameBorder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                allowFullScreen
+                                className="absolute inset-0 w-full h-full"
+                              ></iframe>
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -800,32 +732,32 @@ const IndigenousBusinessDirectory = () => {
             </div>
 
             {/* Navigation Arrows */}
-            {featuredVideos.length > 1 && (
+            {contentSlides.length > 1 && (
               <>
                 <button
-                  onClick={prevVideoSlide}
-                  className="absolute left-0 top-1/2 transform -translate-y-1/2 bg-gray-800 bg-opacity-60 hover:bg-opacity-80 rounded-full p-3 transition-all"
+                  onClick={prevContentSlide}
+                  className="absolute left-0 top-1/2 transform -translate-y-1/2 bg-gray-800 bg-opacity-60 hover:bg-opacity-80 rounded-full p-2 transition-all"
                 >
-                  <ChevronLeft className="w-6 h-6 text-white" />
+                  <ChevronLeft className="w-5 h-5 text-white" />
                 </button>
                 <button
-                  onClick={nextVideoSlide}
-                  className="absolute right-0 top-1/2 transform -translate-y-1/2 bg-gray-800 bg-opacity-60 hover:bg-opacity-80 rounded-full p-3 transition-all"
+                  onClick={nextContentSlide}
+                  className="absolute right-0 top-1/2 transform -translate-y-1/2 bg-gray-800 bg-opacity-60 hover:bg-opacity-80 rounded-full p-2 transition-all"
                 >
-                  <ChevronRight className="w-6 h-6 text-white" />
+                  <ChevronRight className="w-5 h-5 text-white" />
                 </button>
               </>
             )}
 
             {/* Dots Indicator */}
-            {featuredVideos.length > 1 && (
-              <div className="flex justify-center mt-6 space-x-2">
-                {featuredVideos.map((_, index) => (
+            {contentSlides.length > 1 && (
+              <div className="flex justify-center mt-4 space-x-2">
+                {contentSlides.map((_, index) => (
                   <button
                     key={index}
-                    onClick={() => setVideoSlideIndex(index)}
+                    onClick={() => setContentSlideIndex(index)}
                     className={`w-3 h-3 rounded-full transition-all ${
-                      index === videoSlideIndex ? 'bg-red-600' : 'bg-gray-300'
+                      index === contentSlideIndex ? 'bg-red-600' : 'bg-gray-300'
                     }`}
                   />
                 ))}
@@ -836,7 +768,7 @@ const IndigenousBusinessDirectory = () => {
       </section>
 
       {/* Search and Filters */}
-      <section className="py-6 bg-white border-b">
+      <section id="search-filters" className="py-6 bg-white border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Search Bar */}
           <div className="relative mb-4">
@@ -944,7 +876,7 @@ const IndigenousBusinessDirectory = () => {
       </section>
 
       {/* Business Listings */}
-      <main className="py-8">
+      <main id="business-listings" className="py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {viewMode === 'map' ? (
             <div className="bg-gray-200 rounded-lg h-96 flex items-center justify-center">
