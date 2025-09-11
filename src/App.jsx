@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import csvDataRaw from '../public/indigenous-businesses.csv?raw';
 import { Search, MapPin, Phone, Mail, Globe, Menu, X, Filter, Star, Play, ChevronLeft, ChevronRight, FileText } from 'lucide-react';
 import './App.css';
 
@@ -19,7 +20,7 @@ const contentSlides = [
       city: "Victoria",
       province: "British Columbia",
       website: "www.animikii.com",
-      image: "public/images/animiiki.jpg",
+      image: "images/animiiki.jpg",
       ownerName: "Jeff Ward"
     }
   },
@@ -322,19 +323,9 @@ const IndigenousBusinessDirectory = () => {
       try {
         console.log('loadCSVData function started');
         setIsLoading(true);
-        const csvPath = `${import.meta.env.BASE_URL}indigenous-businesses.csv`;
-        console.log('Attempting to load CSV from', csvPath);
+        console.log('Using imported CSV data');
         
-        const response = await fetch(csvPath);
-        console.log('Response received:', response);
-        console.log('Response status:', response.status);
-        console.log('Response ok:', response.ok);
-        
-        if (!response.ok) {
-          throw new Error(`Failed to load CSV: ${response.status}`);
-        }
-        
-        const csvText = await response.text();
+        const csvText = csvDataRaw;
         console.log('CSV loaded successfully');
         console.log('CSV first 200 characters:', csvText.substring(0, 200));
         console.log('CSV total length:', csvText.length);
@@ -649,7 +640,7 @@ const IndigenousBusinessDirectory = () => {
                           {/* Business Image */}
                           <div className="relative h-40 sm:h-48 md:h-64 bg-gradient-to-br from-red-500 to-red-700">
                             <img 
-                              src={slide.business.image} 
+                              src={`${import.meta.env.BASE_URL}${slide.business.image}`} 
                               alt={slide.business.name}
                               className="w-full h-full object-cover"
                             />
