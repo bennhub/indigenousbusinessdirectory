@@ -1,1 +1,11 @@
 /* App-specific styles can go here if needed */
+
+/* Ensure sticky header works properly */
+.sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background-color: white;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
