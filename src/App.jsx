@@ -322,9 +322,10 @@ const IndigenousBusinessDirectory = () => {
       try {
         console.log('loadCSVData function started');
         setIsLoading(true);
-        console.log('Attempting to load CSV from /indigenousbusinessdirectory/indigenous-businesses.csv');
+        const csvPath = `${import.meta.env.BASE_URL}indigenous-businesses.csv`;
+        console.log('Attempting to load CSV from', csvPath);
         
-        const response = await fetch('/indigenousbusinessdirectory/indigenous-businesses.csv');
+        const response = await fetch(csvPath);
         console.log('Response received:', response);
         console.log('Response status:', response.status);
         console.log('Response ok:', response.ok);
